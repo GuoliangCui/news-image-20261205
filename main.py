@@ -12,6 +12,7 @@ a blast at Russia's Sarov nuclear centre (5 dead), Russian strikes
 on Kyiv (25 killed, embassy building damaged), Bitcoin's crash
 under $50,000, and Papua's unrest death toll reaching 62.
 """
+import hashlib
 import os
 import shutil
 from pathlib import Path
@@ -19,4 +20,13 @@ from pathlib import Path
 src = Path(__file__).resolve().parent / "entry.png"
 out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 out_dir.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(src, out_dir / "entry.png")
+dst = out_dir / "entry.png"
+shutil.copyfile(src, dst)
+
+# Self-check: the copy must be byte-identical to the stored picture,
+# so a truncated write can never slip through silently.
+def digest(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+if digest(dst) != digest(src):
+    raise SystemExit("entry.png copy failed verification")
